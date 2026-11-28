@@ -6,6 +6,7 @@ import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import { createUserWithUniqueSlug } from './user-slug.js';
 
 const app = express();
 app.set('trust proxy', 1);
@@ -64,8 +65,7 @@ app.post('/api/v1/auth/register', asyncRoute(async (req, res) => {
   if (password.length < 10) return res.status(400).json({ message: 'Password must be at least 10 characters' });
   if (!validateSlug(slug)) return res.status(400).json({ message: 'Choose a URL name using 1–40 letters, numbers or hyphens. It cannot be a reserved route.' });
   if (await User.exists({ email })) return res.status(409).json({ message: 'An account with this email already exists. Sign in instead.' });
-  if (await User.exists({ slug })) return res.status(409).json({ message: 'That portfolio URL is already taken. Choose another URL name.' });
-  const user = await User.create({ email, slug, passwordHash: await bcrypt.hash(password, 12), role: 'owner' });
+  const user = await createUserWithUniqueSlug(User, { email, slug, passwordHash: await bcrypt.hash(password, 12), role: 'owner' });
   const token = jwt.sign({ sub: user.id, role: user.role }, process.env.JWT_SECRET, { expiresIn: '12h' });
   res.status(201).json({ token, expiresIn: 43200, user: publicUser(user) });
 }));
@@ -198,6 +198,8 @@ async function start() {
     }
   }
   await migrateExistingPortfolio();
+  // Do not accept signups until the unique email and URL indexes are ready.
+  await User.init();
   app.listen(port, () => console.log(`Folio API listening on ${port}`));
 }
 start().catch(error => { console.error('Could not start API:', error.message); process.exit(1); });

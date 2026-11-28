@@ -20,7 +20,7 @@ The homepage (`/`) shows a complete, clearly labeled example portfolio when the 
 - JWT-protected account workspaces, bcrypt password hashing, Mongo-backed Mongoose models, request validation, Helmet, and rate limits.
 - Four neutral palettes and four layout presets, with no purple or multicolor gradients.
 
-New users can register from `/admin` and choose a unique slug, then share `https://your-domain.example/their-slug`. Each account owns its own profile, projects, experience, skills, and appearance settings. Existing unowned portfolio records are assigned to the configured bootstrap admin on server startup. Writes require MongoDB and a valid studio login. The contact endpoint validates and acknowledges a message but does not send email; the public site currently provides a mailto fallback.
+New users can register from `/admin` and request a URL name (slug), then share `https://your-domain.example/their-slug`. Display names can repeat. If the requested URL is taken, signup automatically assigns an available numbered URL such as `/alice-2` or `/alice-3`. The registration response includes the assigned `user.slug`, and the studio shows the actual link in Settings. Existing URLs are preserved; changing a URL in Settings still requires choosing an unused name. Each account owns its own profile, projects, experience, skills, and appearance settings. Existing unowned portfolio records are assigned to the configured bootstrap admin on server startup. Writes require MongoDB and a valid studio login. The contact endpoint validates and acknowledges a message but does not send email; the public site currently provides a mailto fallback.
 
 ## API
 
