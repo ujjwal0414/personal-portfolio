@@ -24,6 +24,7 @@ New users can register from `/admin` and choose a unique slug, then share `https
 
 ## API
 
+- `GET /api/v1/health`, `HEAD /api/v1/health` — public health check; returns `200` when MongoDB is connected or `503` otherwise. GET includes a JSON status; HEAD returns headers without a body. No login is required, and responses are not cached.
 - `GET /api/v1/portfolio/:slug` — public portfolio payload for a user URL
 - `POST /api/v1/auth/register`, `POST /api/v1/auth/login` — create account or obtain a 12-hour JWT
 - `/api/v1/profile`, `/projects`, `/experience`, `/skills`, `/config` — authenticated, account-scoped reads and updates
@@ -31,3 +32,5 @@ New users can register from `/admin` and choose a unique slug, then share `https
 - `POST /api/v1/contact` — validate a contact request
 
 The admin client sends a full ordered collection on save, so each save replaces that account’s entire list; simultaneous editors for one account can overwrite one another.
+
+For UptimeRobot, create an HTTP(s) monitor pointing to `https://your-backend-domain.example/api/v1/health`, choose the `HEAD` request method, and expect HTTP `200`. Use your deployed backend's domain. You can also use `GET` for the same health check. The check uses the current MongoDB connection state; it does not run a database query.

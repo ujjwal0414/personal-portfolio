@@ -49,6 +49,13 @@ const portfolioFor = async user => {
 };
 const profileFields = ['fullName', 'headline', 'bioText', 'location', 'avatarUrl', 'resumeDownloadUrl', 'socialLinks', 'contactEmail', 'availabilityStatus'];
 
+const healthCheck = (_req, res) => {
+  const healthy = mongoose.connection.readyState === 1;
+  res.set('Cache-Control', 'no-store');
+  res.status(healthy ? 200 : 503).json({ status: healthy ? 'ok' : 'unavailable' });
+};
+app.route('/api/v1/health').head(healthCheck).get(healthCheck);
+
 app.post('/api/v1/auth/register', asyncRoute(async (req, res) => {
   const email = String(req.body.email || '').trim().toLowerCase();
   const password = String(req.body.password || '');
